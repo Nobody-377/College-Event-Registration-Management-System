@@ -103,6 +103,17 @@ app.post("/api/events", async (req, res) => {
   }
 
   try {
+    if (Array.isArray(req.body)) {
+      const eventsWithOwner = req.body.map((item) => ({
+        ...item,
+        maxCapacity: Number(item.maxCapacity),
+        createdBy: user.id
+      }))
+
+      const events = await Event.insertMany(eventsWithOwner)
+      return res.send({ message: "Events added successfully", count: events.length, events })
+    }
+
     const { title, description, category, venue, date, registrationDeadline, maxCapacity } = req.body
 
     if (!title || !description || !category || !venue || !date || !registrationDeadline || !maxCapacity) {
@@ -133,6 +144,7 @@ app.post("/api/events", async (req, res) => {
     res.send({ message: "Failed to create event", error: error.message })
   }
 })
+
 
 // GET EVENTS (upcoming/past, search by title, category, or date)
 app.get("/api/events", async (req, res) => {
